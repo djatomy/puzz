@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Art Gallery - パズル管理画面</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>パズル管理画面</h1>
+        <div class="sub-header">Modern Art Gallery Control Panel</div>
+    </header>
+
+    <div class="container">
+        <!-- パズル新規追加フォーム -->
+        <section>
+            <h2 class="section-title">NEW ACQUISITION</h2>
+            <form id="puzzle-form" class="admin-form">
+                <div class="left-col">
+                    <div class="form-group">
+                        <label for="image">Art Image (Required)</label>
+                        <input type="file" id="image" name="image" accept="image/*" required style="display:none;">
+                        <div class="file-custom" onclick="document.getElementById('image').click()">SELECT IMAGE</div>
+                        <div class="preview-box" id="preview-box" style="margin-top:1rem;">
+                            <span style="color:#333; font-size:0.8rem;">Preview Area</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input type="text" id="title" name="title" placeholder="Automatic from filename..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="5" placeholder="Context of the artwork..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="reward_title">Reward Title (Optional)</label>
+                        <input type="text" id="reward_title" name="reward_title" placeholder="e.g. 2026限定アート資料">
+                    </div>
+                    <div class="form-group">
+                        <label for="reward">Reward Document (Optional / PDF)</label>
+                        <input type="file" id="reward" name="reward" accept=".pdf" style="display:none;">
+                        <div class="file-custom" id="reward-label" onclick="document.getElementById('reward').click()">SELECT PDF</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">パズルを登録する (Register Masterpiece)</button>
+            </form>
+            <div id="msg-box"></div>
+        </section>
+
+        <!-- 登録済みパズル一覧 -->
+        <section class="list-section">
+            <h2 class="section-title">COLLECTION LIST</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Thumbnail</th>
+                        <th>Title</th>
+                        <th>Reward Title</th>
+                        <th>Document</th>
+                        <th>Reg. Date</th>
+                    </tr>
+                </thead>
+                <tbody id="puzzle-list">
+                    <!-- Loaded dynamically -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <script>
+        const form = document.getElementById('puzzle-form');
+        const imageInput = document.getElementById('image');
+        const rewardInput = document.getElementById('reward');
+        const titleInput = document.getElementById('title');
+        const previewBox = document.getElementById('preview-box');
+        const msgBox = document.getElementById('msg-box');
+        const rewardLabel = document.getElementById('reward-label');
+
+        // 1. 画像選択時の処理（タイトル自動生成 & プレビュー）
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // タイトル自動生成
+            let filename = file.name.split('.').slice(0, -1).join('.'); // 拡張子除去
+            const autoTitle = filename.replace(/[-_]/g, ' ') // 記号をスペースに
+                                      .split(' ')
+                                      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()) // 先頭大文字
+                                      .join(' ');
+            titleInput.value = autoTitle;
+
+            // プレビュー表示
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                previewBox.innerHTML = `<img src="${event.target.result}" alt="Preview">`;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 2. 特典PDF選択時のラベル変更
+        rewardInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                rewardLabel.innerText = 'PDF: ' + file.name;
+            }
+        });
+
+        // 3. フォーム送信処理
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            msgBox.style.display = 'none';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/api/admin/puzzle', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showMessage('パズルが正常に登録されました', 'success');
+                    // フォームのリセット（プレビュー画像は残すというご要望）
+                    const tempPreview = previewBox.innerHTML;
+                    form.reset();
+                    previewBox.innerHTML = tempPreview;
+                    rewardLabel.innerText = 'SELECT PDF';
+                    loadPuzzles();
+                } else {
+                    const err = await response.json();
+                    showMessage('登録失敗: ' + (err.error || '不明なエラー'), 'error');
+                }
+            } catch (err) {
+                showMessage('ネットワークエラーが発生しました', 'error');
+            }
+        });
+
+        // 4. パズル一覧の取得
+        async function loadPuzzles() {
+            const listBody = document.getElementById('puzzle-list');
+            try {
+                const response = await fetch('/api/puzzles');
+                const puzzles = await response.json();
+
+                listBody.innerHTML = puzzles.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><img src="${p.image_path}" class="thumb"></td>
+                        <td style="font-weight:700;">${p.title}</td>
+                        <td style="color:#aaa;">${p.reward_title || '—'}</td>
+                        <td>
+                            <span class="status-badge ${p.reward_file ? 'status-yes' : 'status-no'}">
+                                ${p.reward_file ? 'あり' : 'なし'}
+                            </span>
+                        </td>
+                        <td style="font-size:0.7rem; color:var(--text-gray);">${new Date(p.created_at).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('List load failed:', err);
+            }
+        }
+
+        function showMessage(text, type) {
+            msgBox.innerText = text;
+            msgBox.className = 'msg-' + type;
+            msgBox.style.display = 'block';
+        }
+
+        // 初期読み込み
+        document.addEventListener('DOMContentLoaded', loadPuzzles);
+    </script>
+</body>
+</html>

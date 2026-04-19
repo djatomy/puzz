@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Art Gallery - Digital Collections</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Modern Art Gallery</h1>
+        <div class="sub-header">Digital Puzzle Collection</div>
+    </header>
+
+    <main class="container">
+        <section>
+            <h2 class="section-title">EXHIBITIONS</h2>
+            <div id="puzzle-grid" class="puzzle-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 3rem;">
+                <!-- サーバーから動的に読み込まれます -->
+                <div style="color: #444; font-family: 'Outfit'; letter-spacing: 0.2rem;">Initializing collection...</div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 4rem 2rem; border-top: 1px solid #111; text-align: center; color: #333; font-family: 'Outfit'; font-size: 0.7rem; letter-spacing: 0.3rem;">
+        &copy; 2026 MODERN ART GALLERY STUDIO. ALL RIGHTS RESERVED.
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPuzzles();
+        });
+    </script>
+</body>
+</html>

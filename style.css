@@ -1,0 +1,212 @@
+/* Modern Art Gallery - Admin Edition (v2) */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Serif+JP:wght@400;700&display=swap');
+
+:root {
+    --bg-black: #000000;
+    --bg-gray: #0a0a0a;
+    --card-bg: #111111;
+    --border: #222222;
+    --text-white: #ffffff;
+    --text-gray: #888888;
+    --accent-btn: #ffffff; /* 白ボタン */
+    --accent-btn-text: #000000; /* 黒文字 */
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-black);
+    color: var(--text-white);
+    font-family: 'Noto Serif JP', serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+header {
+    padding: 4rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.sub-header {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-gray);
+    letter-spacing: 0.5em;
+    margin-top: 1rem;
+    text-transform: uppercase;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+}
+
+/* フォームセクション */
+.section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 3rem;
+    letter-spacing: 0.2rem;
+    border-left: 2px solid var(--text-white);
+    padding-left: 1rem;
+}
+
+.admin-form {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+    margin-bottom: 6rem;
+}
+
+.form-group {
+    margin-bottom: 2rem;
+}
+
+label {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1rem;
+    color: var(--text-gray);
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    background: var(--bg-gray);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    color: white;
+    font-size: 1rem;
+    box-sizing: border-box;
+    font-family: 'Noto Serif JP', serif;
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* プレビューエリア */
+.preview-box {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #050505;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.preview-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* ファイル入力のカスタマイズ */
+.file-custom {
+    display: inline-block;
+    width: 100%;
+    padding: 1rem;
+    background: #000;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+}
+
+/* 登録ボタン - 白背景に黒文字 */
+.btn-submit {
+    grid-column: 1 / -1;
+    background: var(--accent-btn);
+    color: var(--accent-btn-text);
+    border: none;
+    padding: 1.5rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.2rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+    background: #dddddd;
+    letter-spacing: 0.3rem;
+}
+
+/* テーブルセクション */
+.list-section {
+    border-top: 1px solid var(--border);
+    padding-top: 4rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Noto Serif JP', serif;
+}
+
+th {
+    font-family: 'Outfit', sans-serif;
+    text-align: left;
+    padding: 1rem;
+    font-size: 0.7rem;
+    color: var(--text-gray);
+    letter-spacing: 0.1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.thumb {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    background: #111;
+}
+
+.status-badge {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #333;
+}
+
+.status-yes { color: #fff; border-color: #fff; }
+.status-no { color: #444; border-color: #222; }
+
+/* 成功・エラーメッセージ */
+#msg-box {
+    margin-top: 2rem;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    display: none;
+}
+
+.msg-success { color: #00ff00; }
+.msg-error { color: #ff0000; }
+
+@media (max-width: 768px) {
+    .admin-form { grid-template-columns: 1fr; }
+}
